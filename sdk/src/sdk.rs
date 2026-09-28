@@ -2,9 +2,12 @@ use std::{collections::HashMap, fs, path::PathBuf};
 
 use anyhow::{Error, Ok};
 use crypto_bigint::{Zero, U256};
-use p3_baby_bear::BabyBear;
-use p3_field::PrimeField32;
 use serde::{Deserialize, Serialize};
+
+/// The BabyBear prime, `2^31 - 2^27 + 1`: the modulus `sum_of_u256` has always reduced by. It is
+/// a constant rather than `BabyBear::ORDER_U32` so that this one value does not pull Plonky3 in.
+const BABYBEAR_P: u32 = 0x7800_0001;
+const _: () = assert!(BABYBEAR_P == (1 << 31) - (1 << 27) + 1);
 
 const RECEIPT_DUMMYS: [(u64, &str); 1] = [
     (
@@ -240,7 +243,7 @@ impl SDK {
     pub fn sum_of_u256(&self, values: Vec<U256>) -> U256 {
         let mut sum: U256 = U256::zero();
         values.iter().for_each(|v| {    
-            sum = sum.add_mod(v, &U256::from_u32(BabyBear::ORDER_U32));
+            sum = sum.add_mod(v, &U256::from_u32(BABYBEAR_P));
         });
         sum
     }

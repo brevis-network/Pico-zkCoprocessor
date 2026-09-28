@@ -23,5 +23,8 @@ pub trait Hex: Sized {
 
 #[cfg(target_os = "zkvm")]
 extern "C" {
-    pub fn syscall_poseidon2_permute(x: *const [u32; 16], y: *mut [u32; 16]);
+    pub fn syscall_poseidon2_permute(
+        x: *const poseidon2_hash::Poseidon2State,
+        y: *mut poseidon2_hash::Poseidon2State,
+    );
 }
